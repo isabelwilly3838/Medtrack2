@@ -4,4 +4,4 @@ def doses_due(meds, now):
         for t in medication["times"]:
             if t > now:
                 result.append((medication["name"], t))
-    return result
+    return sorted(result, key=lambda d: d[1])
