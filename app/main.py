@@ -1,6 +1,7 @@
 from datetime import datetime, time
 
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
 
 from app.schedule import doses_due
 
@@ -22,3 +23,19 @@ def health():
 def due():
     now = datetime.now().time()
     return [{"name": n, "time": t.strftime("%H:%M")} for n, t in doses_due(MEDS, now)]
+
+
+class Medication(BaseModel):
+    name: str = Field(min_length=1)
+    times: list[time]
+
+
+@app.get("/medications")
+def list_medications():
+    return MEDS
+
+
+@app.post("/medications", status_code=201)
+def add_medication(med: Medication):
+    MEDS.append({"name": med.name, "times": med.times})
+    return med
