@@ -48,3 +48,12 @@ def remove_medication(name: str):
             MEDS.remove(med)
             return
     raise HTTPException(status_code=404, detail="Medication not found")
+
+
+@app.delete("/medications/{name}", status_code=204)
+def remove_medication(name: str):
+    for med in MEDS:
+        if med["name"] == name:
+            MEDS.remove(med)
+            return
+    raise HTTPException(status_code=404, detail="Medication not found")
