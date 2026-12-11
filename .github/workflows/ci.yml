@@ -26,6 +26,11 @@ jobs:
       - name: Run tests
         run: pytest
 
+      - name: Security scan (dependencies)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
   docker:
     needs: build-and-test
     if: github.event_name == 'push'
