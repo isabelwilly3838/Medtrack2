@@ -1,0 +1,26 @@
+name: Rollback production
+
+# Run by hand from the Actions tab: redeploys an earlier image to production.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit SHA of the image to roll back to (full 40 characters)"
+        required: true
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production  # still needs your approval
+    steps:
+      - name: Check the image exists
+        run: docker manifest inspect ghcr.io/isabelwilly3838/medtrack2:${{ inputs.sha }}
+
+      - name: Deploy that image to production
+        env:
+          HOOK: ${{ secrets.RENDER_PROD_HOOK }}
+          IMG: ghcr.io/isabelwilly3838/medtrack2:${{ inputs.sha }}
+        run: |
+          ENC=$(python3 -c "import urllib.parse,os;print(urllib.parse.quote(os.environ['IMG'],safe=''))")
+          curl -fsS -X POST "${HOOK}&imgURL=${ENC}"
+          echo "Rolled back production to $IMG"
