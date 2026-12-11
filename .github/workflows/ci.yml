@@ -51,3 +51,26 @@ jobs:
           tags: |
             ghcr.io/isabelwilly3838/medtrack2:latest
             ghcr.io/isabelwilly3838/medtrack2:${{ github.sha }}
+
+  deploy-staging:
+    needs: docker
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger staging deploy
+        run: curl -fsS -X POST "${{ secrets.RENDER_STAGING_HOOK }}"
+      - name: Smoke test staging
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS https://medtrack-staging.onrender.com/health && exit 0
+            sleep 15
+          done
+          exit 1
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger production deploy
+        run: curl -fsS -X POST "${{ secrets.RENDER_PROD_HOOK }}"
