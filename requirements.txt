@@ -3,3 +3,4 @@ ruff
 fastapi
 uvicorn
 httpx
+pytest-cov
