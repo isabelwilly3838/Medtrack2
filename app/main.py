@@ -1,6 +1,6 @@
 from datetime import datetime, time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.schedule import doses_due
@@ -39,3 +39,12 @@ def list_medications():
 def add_medication(med: Medication):
     MEDS.append({"name": med.name, "times": med.times})
     return med
+
+
+@app.delete("/medications/{name}", status_code=204)
+def remove_medication(name: str):
+    for med in MEDS:
+        if med["name"] == name:
+            MEDS.remove(med)
+            return
+    raise HTTPException(status_code=404, detail="Medication not found")
