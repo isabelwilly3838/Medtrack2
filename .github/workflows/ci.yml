@@ -24,7 +24,7 @@ jobs:
         run: ruff check .
 
       - name: Run tests
-        run: pytest
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=90
 
       - name: Security scan (dependencies)
         run: |
