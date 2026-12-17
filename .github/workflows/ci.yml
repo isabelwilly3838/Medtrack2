@@ -78,7 +78,7 @@ jobs:
     environment: staging
     steps:
       - name: Trigger staging deploy
-        run: curl -fsS -X POST "${{ secrets.RENDER_STAGING_HOOK }}"
+        run: curl -fsS -X POST "${{ secrets.RENDER_STAGING_HOOK }}&imgURL=ghcr.io%2Fisabelwilly3838%2Fmedtrack2%3A${{ github.sha }}"
       - name: Smoke test staging
         run: |
           for i in $(seq 1 20); do
@@ -93,4 +93,4 @@ jobs:
     environment: production
     steps:
       - name: Trigger production deploy
-        run: curl -fsS -X POST "${{ secrets.RENDER_PROD_HOOK }}"
+        run: curl -fsS -X POST "${{ secrets.RENDER_PROD_HOOK }}&imgURL=ghcr.io%2Fisabelwilly3838%2Fmedtrack2%3A${{ github.sha }}"
